@@ -73,17 +73,18 @@ export default function Home() {
         <div className="hero-actions"><a className="primary-button" href="#jobs">Explore open roles <Arrow /></a></div>
       </div>
       <div className="hero-art" aria-hidden="true">
-        <div className="solar-system">
-          <span className="solar-star solar-star-one" />
-          <span className="solar-star solar-star-two" />
-          <span className="solar-star solar-star-three" />
-          <span className="solar-star solar-star-four" />
-          <div className="orbit orbit-inner"><div className="orbit-path"><span className="planet planet-inner" /></div></div>
-          <div className="orbit orbit-middle"><div className="orbit-path"><span className="planet planet-middle" /></div></div>
-          <div className="orbit orbit-outer"><div className="orbit-path"><span className="planet planet-outer" /></div></div>
-          <div className="solar-sun" />
+        <div className="signal-field">
+          <div className="signal-grid" />
+          <span className="signal-axis signal-axis-x" />
+          <span className="signal-axis signal-axis-y" />
+          <span className="signal-node signal-node-one" />
+          <span className="signal-node signal-node-two" />
+          <span className="signal-node signal-node-three" />
+          <span className="signal-node signal-node-four" />
+          <span className="signal-sweep" />
+          <div className="signal-core"><span>01</span><span>AI</span><span>03</span></div>
         </div>
-        <div className="hero-art-label"><span className="pulse-dot" />SOLAR SYSTEM · HOVER TO PAUSE</div>
+        <div className="hero-art-label"><span className="pulse-dot" />SIGNAL MAP · HOVER TO PAUSE</div>
         <div className="hero-art-caption"><span>01 — 03</span><span>Intelligence, in motion</span></div>
       </div>
       <div className="hero-bottom"><span>01 / 03</span><div className="hero-progress"><i /></div><span>SCROLL TO EXPLORE <b>↓</b></span></div>
