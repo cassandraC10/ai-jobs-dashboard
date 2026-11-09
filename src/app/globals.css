@@ -232,6 +232,8 @@ body { background: var(--bg); }
 .dialog-close { border-color: #cbd8e8; color: #587096; }
 .dialog-close:hover { color: var(--ink); background: #eef4ff; }
 .dialog-backdrop, [data-slot="dialog-overlay"] { background: #173b6d33; }
+.brand-mark { color: #14213d; }
+.anthropic-mark .brand-image { filter: none; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 @media (max-width: 850px) {
