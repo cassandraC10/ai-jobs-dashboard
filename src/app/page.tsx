@@ -25,7 +25,7 @@ function shuffle<T>(items: T[]) {
 const carouselJobs = shuffle(jobs);
 function Mark({ company }: { company: Job["company"] }) {
   return <span className={`brand-mark ${companyStyle[company]}`} aria-hidden="true">
-    {company === "Anthropic" || company === "Cursor" ? <Image className="brand-image" src={`/logos/${company.toLowerCase()}.svg`} alt="" width={24} height={24} /> : companyInitials[company]}
+    {company === "Anthropic" || company === "Cursor" || company === "OpenAI" ? <Image className="brand-image" src={`/logos/${company.toLowerCase()}.svg`} alt="" width={24} height={24} /> : companyInitials[company]}
   </span>;
 }
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
