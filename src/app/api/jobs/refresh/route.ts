@@ -50,6 +50,7 @@ export async function GET(request: Request) {
     const sources = await fetchJobSources();
     const sourceJobs = sources.flatMap((source) => source.jobs);
     await db.insert(refreshRuns).values({ id: runId, startedAt, sourceCount: sources.length, jobCount: sourceJobs.length, status: "running" });
+    await db.update(jobRecords).set({ active: false });
     for (const job of sourceJobs) {
       await db.insert(jobRecords).values({
         id: job.id,

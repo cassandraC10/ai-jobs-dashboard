@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { jobs, sourceCheckedOn, type Job } from "@/lib/jobs";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import { Table } from "@/components/ui/table";
 const companies = ["Anthropic", "OpenAI", "Cursor", "Google DeepMind", "Mistral AI", "xAI", "Hugging Face", "Scale AI"] as const;
 const companyStyle: Record<Job["company"], string> = { Anthropic: "anthropic-mark", OpenAI: "openai-mark", Cursor: "cursor-mark", "Google DeepMind": "deepmind-mark", "Mistral AI": "mistral-mark", xAI: "xai-mark", "Hugging Face": "huggingface-mark", "Scale AI": "scale-mark" };
 const companyInitials: Record<Job["company"], string> = { Anthropic: "A", OpenAI: "✳", Cursor: "⌁", "Google DeepMind": "G", "Mistral AI": "M", xAI: "x", "Hugging Face": "H", "Scale AI": "S" };
+const directListingCompanies = new Set<Job["company"]>(["Anthropic", "OpenAI"]);
 function shuffle<T>(items: T[]) {
   const shuffled = [...items];
   let seed = 73491;
@@ -22,7 +23,10 @@ function shuffle<T>(items: T[]) {
   }
   return shuffled;
 }
-const carouselJobs = shuffle(jobs);
+function formatSynced(value: string | null) {
+  if (!value) return "Local seed catalog";
+  return `Neon synced ${new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value))}`;
+}
 function Mark({ company }: { company: Job["company"] }) {
   return <span className={`brand-mark ${companyStyle[company]}`} aria-hidden="true">
     {company === "Anthropic" || company === "Cursor" || company === "OpenAI" ? <Image className="brand-image" src={`/logos/${company.toLowerCase()}.svg`} alt="" width={24} height={24} /> : companyInitials[company]}
@@ -37,7 +41,7 @@ function JobDialog({ job, onClose }: { job: Job | null; onClose: () => void }) {
       <DialogClose className="dialog-close" aria-label="Close job details">×</DialogClose>
       <div className="dialog-company"><Mark company={job.company} /><span>{job.company}</span><span className="verified-dot" /></div>
       <DialogTitle id="dialog-title">{job.title}</DialogTitle><div className="dialog-meta"><span>{job.location}</span><i /><span>{job.type}</span></div>
-      <div className="dialog-pay"><span>Estimated annual pay</span><strong>{job.pay}</strong><small>{job.payBasis === "Market estimate" ? "Market estimate · source listing does not publish pay" : "Annual salary range published by the employer"}</small></div>
+      <div className="dialog-pay"><span>{job.payBasis === "Market estimate" ? "Annual pay" : "Posted annual pay"}</span><strong>{job.payBasis === "Market estimate" ? "Not published" : job.pay}</strong><small>{job.payBasis === "Market estimate" ? "The employer does not publish a salary range on the source page." : "Annual salary range published by the employer"}</small></div>
       <div className="dialog-section"><h3>About the role</h3><p>{job.description}</p></div>
       <div className="dialog-section"><h3>Focus areas</h3><div className="tag-list">{job.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div></div>
       <a className="source-button" href={job.url} target="_blank" rel="noreferrer">{job.company === "Cursor" ? "View Cursor careers page" : "View original listing"} <Arrow diagonal /></a>
@@ -47,18 +51,22 @@ function JobDialog({ job, onClose }: { job: Job | null; onClose: () => void }) {
 }
 
 export default function Home() {
+  const [catalog, setCatalog] = useState(jobs);
+  const [lastSynced, setLastSynced] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("All locations");
   const [type, setType] = useState("All types");
   const [company, setCompany] = useState("All companies");
   const [activeJob, setActiveJob] = useState<Job | null>(null);
-  const locations = useMemo(() => Array.from(new Set(jobs.flatMap((job) => job.location.split(" · ")))).sort(), []);
+  useEffect(() => { fetch("/api/jobs").then((response) => response.json()).then((data) => { if (Array.isArray(data.jobs) && data.jobs.length) setCatalog(data.jobs); setLastSynced(data.lastSynced ?? null); }).catch(() => undefined); }, []);
+  const carouselJobs = useMemo(() => shuffle(catalog), [catalog]);
+  const locations = useMemo(() => Array.from(new Set(catalog.flatMap((job) => job.location.split(" · ")))).sort(), [catalog]);
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return jobs.filter((job) => (!q || [job.title, job.company, job.location, job.description, ...job.tags].join(" ").toLowerCase().includes(q))
+    return catalog.filter((job) => (!q || [job.title, job.company, job.location, job.description, ...job.tags].join(" ").toLowerCase().includes(q))
       && (location === "All locations" || job.location.toLowerCase().includes(location.toLowerCase()))
       && (type === "All types" || job.type === type) && (company === "All companies" || job.company === company));
-  }, [company, location, query, type]);
+  }, [catalog, company, location, query, type]);
 
   return <main className="app-shell">
     <header className="topbar">
@@ -94,12 +102,12 @@ export default function Home() {
 
     <section className="signal-strip" id="companies">
       <div className="strip-intro"><span className="section-kicker">THE SIGNAL</span><p>Where the work is<br />happening now.</p></div>
-      {companies.map((name) => <div className="company-stat" key={name}><Mark company={name} /><div><strong>{name}</strong><span>{jobs.filter((job) => job.company === name).length} open roles</span></div></div>)}
-      <div className="strip-total"><strong>{jobs.length}</strong><span>curated roles</span></div>
+      {companies.map((name) => <div className="company-stat" key={name}><Mark company={name} /><div><strong>{name}</strong><span>{catalog.filter((job) => job.company === name).length} open roles</span></div></div>)}
+      <div className="strip-total"><strong>{catalog.length}</strong><span>curated roles</span></div>
     </section>
 
     <section className="featured-section" aria-labelledby="featured-title">
-      <div className="section-heading"><div><span className="section-kicker">A FEW TO START</span><h2 id="featured-title">On the horizon</h2></div><span className="carousel-hint"><span className="hint-dot" />HOVER TO PAUSE</span></div>
+      <div className="section-heading"><div><span className="section-kicker">A FEW TO START</span><h2 id="featured-title">On the horizon</h2></div><span className="carousel-hint"><span className="hint-dot" /><span className="desktop-hint">HOVER TO PAUSE</span><span className="mobile-hint">SWIPE TO EXPLORE</span></span></div>
       <div className="carousel-viewport" role="region" aria-roledescription="carousel" aria-label="Featured jobs, scrolling horizontally. Hover to pause."><div className="carousel-track">
         {[...carouselJobs, ...carouselJobs].map((job, i) => <button className="featured-card" key={job.id + i} aria-hidden={i >= carouselJobs.length} tabIndex={i >= carouselJobs.length ? -1 : undefined} onClick={() => setActiveJob(job)}>
           <div className="featured-top"><Mark company={job.company} /><span className="featured-type">{job.type}</span></div>
@@ -121,14 +129,15 @@ export default function Home() {
       </div>
       <div className="table-wrap"><Table className="job-table"><thead><tr><th>ROLE / COMPANY</th><th>DESCRIPTION</th><th>LOCATION</th><th>TYPE</th><th>ESTIMATED PAY <span title="Pay ranges are employer-published or market estimates">ⓘ</span></th><th><span className="sr-only">Source link</span></th></tr></thead><tbody>
         {filteredJobs.map((job) => <tr key={job.id} onClick={() => setActiveJob(job)} tabIndex={0} aria-haspopup="dialog" onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setActiveJob(job); } }} className="job-row">
-          <td><div className="role-cell"><Mark company={job.company} /><div><strong>{job.title}</strong><span>{job.company} <b className="verified-label">✓ verified source</b></span></div></div></td><td><span className="description-cell">{job.description}</span></td><td><span className="location-cell">{job.location}</span></td><td><Badge variant="outline" className="type-pill">{job.type}</Badge></td><td><span className="pay-cell">{job.pay}</span><small className="pay-basis">{job.payBasis === "Market estimate" ? "Market est." : "Posted range"}</small></td>
+          <td><div className="role-cell"><Mark company={job.company} /><div><strong>{job.title}</strong><span>{job.company} <b className="verified-label">{job.sourceVerified && directListingCompanies.has(job.company) ? "✓ verified listing" : "official employer page"}</b></span></div></div></td><td><span className="description-cell">{job.description}</span></td><td><span className="location-cell">{job.location}</span></td><td><Badge variant="outline" className="type-pill">{job.type}</Badge></td><td><span className="pay-cell">{job.payBasis === "Market estimate" ? "Not published" : job.pay}</span><small className="pay-basis">{job.payBasis === "Market estimate" ? "Not published" : "Posted range"}</small></td>
           <td><a className="row-link" href={job.url} target="_blank" rel="noreferrer" aria-label={`View ${job.title} at ${job.company}`} onClick={(e) => e.stopPropagation()}><Arrow diagonal /></a></td>
         </tr>)}
         {filteredJobs.length === 0 && <tr><td colSpan={6}><div className="empty-state"><span className="empty-icon">⌕</span><strong>No roles found</strong><p>Try a different keyword or adjust your filters.</p><button onClick={() => { setQuery(""); setLocation("All locations"); setType("All types"); setCompany("All companies"); }}>Clear filters</button></div></td></tr>}
       </tbody></Table></div>
-      <div className="table-foot"><span>Showing <strong>{filteredJobs.length}</strong> of {jobs.length} curated roles</span><span>Sources checked {sourceCheckedOn} · <span className="live-dot" />Official source links</span></div>
+      <div className="mobile-job-list">{filteredJobs.map((job) => <article className="mobile-job-card" key={`mobile-${job.id}`} onClick={() => setActiveJob(job)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveJob(job); } }}><div className="mobile-job-top"><Mark company={job.company} /><span>{job.type}</span></div><strong>{job.title}</strong><span className="mobile-company">{job.company} · {job.location.split(" · ")[0]}</span><div className="mobile-job-bottom"><b>{job.payBasis === "Market estimate" ? "Not published" : job.pay}</b><span>{job.payBasis === "Market estimate" ? "Employer page" : "Posted range"}</span></div><a href={job.url} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>View source ↗</a></article>)}</div>
+      <div className="table-foot"><span>Showing <strong>{filteredJobs.length}</strong> of {catalog.length} curated roles</span><span>{lastSynced ? formatSynced(lastSynced) : sourceCheckedOn} · <span className="live-dot" />Official source links</span></div>
     </section>
-    <footer className="footer" id="about"><a href="#top" className="wordmark"><span className="wordmark-icon">s</span><span>signal<span className="wordmark-dot">.</span></span></a><p>A clearer view of what’s next.</p><span>Curated from official company career pages.</span><a href="#jobs" className="footer-top">BACK TO TOP ↑</a></footer>
+    <footer className="footer" id="about"><a href="#top" className="wordmark"><span className="wordmark-icon">s</span><span>signal<span className="wordmark-dot">.</span></span></a><p>A clearer view of what’s next.</p><span>Curated from official company career pages.</span><a href="#top" className="footer-top">BACK TO TOP ↑</a></footer>
     <JobDialog job={activeJob} onClose={() => setActiveJob(null)} />
   </main>;
 }
