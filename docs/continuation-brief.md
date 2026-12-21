@@ -17,7 +17,7 @@ Signal is a deployed Next.js 16 app using TypeScript, Tailwind CSS, and shadcn/u
 - Local Anthropic and Cursor SVG marks.
 - White and blue visual system with the signal-map hero animation.
 - GitHub repository: `cassandraC10/ai-jobs-dashboard`.
-- Production deployment: `https://kasjob-ai.vercel.app`.
+- Production deployment: `https://signal-cas.vercel.app`.
 
 ## Remaining course prompts
 
@@ -137,7 +137,7 @@ Check the following path:
 
 ### Production
 
-Open `https://kasjob-ai.vercel.app` and repeat the same path. The current production build is Ready on Vercel.
+Open `https://signal-cas.vercel.app` and repeat the same path. The current production build is Ready on Vercel.
 
 ### Before the daily-refresh phase
 
