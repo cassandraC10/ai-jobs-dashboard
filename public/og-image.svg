@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f7faff"/>
+  <path d="M0 0h1200v14H0z" fill="#2563eb"/>
+  <circle cx="1030" cy="70" r="260" fill="#2563eb" opacity=".06"/>
+  <circle cx="1070" cy="105" r="170" fill="none" stroke="#2563eb" stroke-opacity=".12" stroke-width="2"/>
+  <rect x="90" y="90" width="92" height="92" rx="24" fill="#2563eb"/>
+  <path d="M148 113c-12-10-26-15-42-15-29 0-49 15-49 36 0 20 16 31 43 37l13 3c16 4 23 8 23 16 0 9-9 15-24 15-15 0-29-6-41-18l-17 19c15 15 34 22 58 22 32 0 54-16 54-40 0-21-15-32-45-39l-12-3c-16-3-23-8-23-15 0-8 8-13 21-13 12 0 23 4 33 12z" fill="#fff" transform="translate(27 9) scale(.72)"/>
+  <text x="90" y="290" fill="#14213d" font-family="Arial, sans-serif" font-size="74" font-weight="700" letter-spacing="-3">Signal<tspan fill="#2563eb">.</tspan></text>
+  <text x="94" y="365" fill="#63708a" font-family="Arial, sans-serif" font-size="28">AI careers, in focus.</text>
+  <text x="94" y="430" fill="#63708a" font-family="Arial, sans-serif" font-size="22">A KAS project for finding what’s next.</text>
+  <text x="94" y="540" fill="#2563eb" font-family="Arial, sans-serif" font-size="17" letter-spacing="3">SIGNAL-CAS.VERCEL.APP</text>
+</svg>
