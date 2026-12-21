@@ -65,7 +65,7 @@ export async function GET(request: Request) {
         tags: job.tags,
         active: true,
         lastSeenAt: new Date(),
-      }).onConflictDoUpdate({ target: jobRecords.sourceUrl, set: { title: job.title, location: job.location, type: job.type, pay: job.pay, payBasis: job.payBasis, description: job.description, tags: job.tags, active: true, lastSeenAt: new Date() } });
+      }).onConflictDoUpdate({ target: jobRecords.id, set: { sourceUrl: job.url, title: job.title, location: job.location, type: job.type, pay: job.pay, payBasis: job.payBasis, description: job.description, tags: job.tags, active: true, lastSeenAt: new Date() } });
     }
     await db.update(refreshRuns).set({ finishedAt: new Date(), status: "success" }).where(eq(refreshRuns.id, runId));
     return Response.json({ runId, status: "success", sourceCount: sources.length, jobCount: sourceJobs.length });
