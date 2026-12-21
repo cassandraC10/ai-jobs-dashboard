@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table } from "@/components/ui/table";
 
-const companyStyle = { Anthropic: "anthropic-mark", OpenAI: "openai-mark", Cursor: "cursor-mark" };
+const companies = ["Anthropic", "OpenAI", "Cursor", "Google DeepMind", "Mistral AI", "xAI", "Hugging Face", "Scale AI"] as const;
+const companyStyle: Record<Job["company"], string> = { Anthropic: "anthropic-mark", OpenAI: "openai-mark", Cursor: "cursor-mark", "Google DeepMind": "deepmind-mark", "Mistral AI": "mistral-mark", xAI: "xai-mark", "Hugging Face": "huggingface-mark", "Scale AI": "scale-mark" };
+const companyInitials: Record<Job["company"], string> = { Anthropic: "A", OpenAI: "✳", Cursor: "⌁", "Google DeepMind": "G", "Mistral AI": "M", xAI: "x", "Hugging Face": "H", "Scale AI": "S" };
 function shuffle<T>(items: T[]) {
   const shuffled = [...items];
   let seed = 73491;
@@ -23,7 +25,7 @@ function shuffle<T>(items: T[]) {
 const carouselJobs = shuffle(jobs);
 function Mark({ company }: { company: Job["company"] }) {
   return <span className={`brand-mark ${companyStyle[company]}`} aria-hidden="true">
-    {company === "OpenAI" ? "✳" : <Image className="brand-image" src={`/logos/${company.toLowerCase()}.svg`} alt="" width={24} height={24} />}
+    {company === "Anthropic" || company === "Cursor" ? <Image className="brand-image" src={`/logos/${company.toLowerCase()}.svg`} alt="" width={24} height={24} /> : companyInitials[company]}
   </span>;
 }
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
@@ -92,7 +94,7 @@ export default function Home() {
 
     <section className="signal-strip" id="companies">
       <div className="strip-intro"><span className="section-kicker">THE SIGNAL</span><p>Where the work is<br />happening now.</p></div>
-      {(["Anthropic", "OpenAI", "Cursor"] as const).map((name) => <div className="company-stat" key={name}><Mark company={name} /><div><strong>{name}</strong><span>{jobs.filter((job) => job.company === name).length} open roles</span></div></div>)}
+      {companies.map((name) => <div className="company-stat" key={name}><Mark company={name} /><div><strong>{name}</strong><span>{jobs.filter((job) => job.company === name).length} open roles</span></div></div>)}
       <div className="strip-total"><strong>{jobs.length}</strong><span>curated roles</span></div>
     </section>
 
@@ -112,14 +114,14 @@ export default function Home() {
       <div className="filter-bar">
         <label className="search-field"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" strokeWidth="1.5"/><path d="m13.2 13.2 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><Input className="search-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search roles, skills, companies..." aria-label="Search jobs" /></label>
         <div className="filter-selects">
-          <label><Select value={company} onValueChange={(value) => value && setCompany(value)}><SelectTrigger className="filter-select" aria-label="Company filter"><SelectValue /></SelectTrigger><SelectContent><SelectGroup>{["All companies", "Anthropic", "OpenAI", "Cursor"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectGroup></SelectContent></Select></label>
+          <label><Select value={company} onValueChange={(value) => value && setCompany(value)}><SelectTrigger className="filter-select" aria-label="Company filter"><SelectValue /></SelectTrigger><SelectContent><SelectGroup>{["All companies", ...companies].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectGroup></SelectContent></Select></label>
           <label><Select value={location} onValueChange={(value) => value && setLocation(value)}><SelectTrigger className="filter-select" aria-label="Location filter"><SelectValue /></SelectTrigger><SelectContent><SelectGroup>{["All locations", ...locations].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectGroup></SelectContent></Select></label>
           <label><Select value={type} onValueChange={(value) => value && setType(value)}><SelectTrigger className="filter-select" aria-label="Job type filter"><SelectValue /></SelectTrigger><SelectContent><SelectGroup>{["All types", "Engineering", "Research", "Product"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectGroup></SelectContent></Select></label>
         </div>
       </div>
       <div className="table-wrap"><Table className="job-table"><thead><tr><th>ROLE / COMPANY</th><th>DESCRIPTION</th><th>LOCATION</th><th>TYPE</th><th>ESTIMATED PAY <span title="Pay ranges are employer-published or market estimates">ⓘ</span></th><th><span className="sr-only">Source link</span></th></tr></thead><tbody>
         {filteredJobs.map((job) => <tr key={job.id} onClick={() => setActiveJob(job)} tabIndex={0} aria-haspopup="dialog" onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setActiveJob(job); } }} className="job-row">
-          <td><div className="role-cell"><Mark company={job.company} /><div><strong>{job.title}</strong><span>{job.company}</span></div></div></td><td><span className="description-cell">{job.description}</span></td><td><span className="location-cell">{job.location}</span></td><td><Badge variant="outline" className="type-pill">{job.type}</Badge></td><td><span className="pay-cell">{job.pay}</span><small className="pay-basis">{job.payBasis === "Market estimate" ? "Market est." : "Posted range"}</small></td>
+          <td><div className="role-cell"><Mark company={job.company} /><div><strong>{job.title}</strong><span>{job.company} <b className="verified-label">✓ verified source</b></span></div></div></td><td><span className="description-cell">{job.description}</span></td><td><span className="location-cell">{job.location}</span></td><td><Badge variant="outline" className="type-pill">{job.type}</Badge></td><td><span className="pay-cell">{job.pay}</span><small className="pay-basis">{job.payBasis === "Market estimate" ? "Market est." : "Posted range"}</small></td>
           <td><a className="row-link" href={job.url} target="_blank" rel="noreferrer" aria-label={`View ${job.title} at ${job.company}`} onClick={(e) => e.stopPropagation()}><Arrow diagonal /></a></td>
         </tr>)}
         {filteredJobs.length === 0 && <tr><td colSpan={6}><div className="empty-state"><span className="empty-icon">⌕</span><strong>No roles found</strong><p>Try a different keyword or adjust your filters.</p><button onClick={() => { setQuery(""); setLocation("All locations"); setType("All types"); setCompany("All companies"); }}>Clear filters</button></div></td></tr>}

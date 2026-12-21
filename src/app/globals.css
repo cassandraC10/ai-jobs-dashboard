@@ -234,6 +234,14 @@ body { background: var(--bg); }
 .dialog-backdrop, [data-slot="dialog-overlay"] { background: #173b6d33; }
 .brand-mark { color: #14213d; }
 .anthropic-mark .brand-image { filter: none; }
+.signal-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.strip-intro { grid-column: span 2; }
+.role-cell strong { color: var(--ink); }
+.role-cell div span { color: #63708a; }
+.verified-label { color: #2563eb; font-size: 8px; font-weight: 600; letter-spacing: .1px; }
+.featured-card { color: var(--ink); }
+.featured-body strong { color: var(--ink); }
+.featured-bottom { color: #2563eb; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 @media (max-width: 850px) {
