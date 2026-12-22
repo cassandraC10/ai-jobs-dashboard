@@ -31,7 +31,7 @@ function formatSynced(value: string | null) {
 }
 function Mark({ company }: { company: Job["company"] }) {
   return <span className={`brand-mark ${companyStyle[company]}`} aria-hidden="true">
-    {company === "Anthropic" || company === "Cursor" || company === "OpenAI" ? <Image className="brand-image" src={`/logos/${company.toLowerCase()}.svg`} alt="" width={24} height={24} /> : simpleBrandIcons[company] ? <svg className="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path d={simpleBrandIcons[company]!.path} fill="currentColor" /></svg> : companyInitials[company]}
+    {company === "Anthropic" || company === "Cursor" || company === "OpenAI" || company === "Scale AI" ? <Image className="brand-image" src={company === "Scale AI" ? "/logos/scale.svg" : `/logos/${company.toLowerCase()}.svg`} alt="" width={24} height={24} /> : simpleBrandIcons[company] ? <svg className="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path d={simpleBrandIcons[company]!.path} fill="currentColor" /></svg> : companyInitials[company]}
   </span>;
 }
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
