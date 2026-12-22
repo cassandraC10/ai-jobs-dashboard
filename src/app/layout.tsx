@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Signal — AI careers, in focus",
-  description: "A curated job board for the companies building what comes next.",
+  title: "Signal — A KAS project",
+  description: "A clearer view of what’s next. Curated AI roles from the companies building what comes next.",
   applicationName: "Signal",
   icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" },
   openGraph: {
-    title: "Signal — AI careers, in focus",
-    description: "Curated roles from the companies building what comes next.",
+    title: "Signal — A KAS project",
+    description: "A clearer view of what’s next. Curated AI roles from the companies building what comes next.",
     url: "https://signal-cas.vercel.app",
     siteName: "Signal",
     type: "website",
@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Signal — AI careers, in focus",
-    description: "Curated roles from the companies building what comes next.",
+    title: "Signal — A KAS project",
+    description: "A clearer view of what’s next. Curated AI roles from the companies building what comes next.",
     images: ["/opengraph-image"],
   },
 };

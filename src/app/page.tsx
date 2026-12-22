@@ -8,11 +8,13 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table } from "@/components/ui/table";
+import { siDeepmind, siHuggingface, siMistralai, siX } from "simple-icons";
 
 const companies = ["Anthropic", "OpenAI", "Cursor", "Google DeepMind", "Mistral AI", "xAI", "Hugging Face", "Scale AI"] as const;
 const companyStyle: Record<Job["company"], string> = { Anthropic: "anthropic-mark", OpenAI: "openai-mark", Cursor: "cursor-mark", "Google DeepMind": "deepmind-mark", "Mistral AI": "mistral-mark", xAI: "xai-mark", "Hugging Face": "huggingface-mark", "Scale AI": "scale-mark" };
 const companyInitials: Record<Job["company"], string> = { Anthropic: "A", OpenAI: "✳", Cursor: "⌁", "Google DeepMind": "G", "Mistral AI": "M", xAI: "x", "Hugging Face": "H", "Scale AI": "S" };
 const directListingCompanies = new Set<Job["company"]>(["Anthropic", "OpenAI"]);
+const simpleBrandIcons: Partial<Record<Job["company"], { path: string; hex: string }>> = { "Google DeepMind": siDeepmind, "Mistral AI": siMistralai, xAI: siX, "Hugging Face": siHuggingface };
 function shuffle<T>(items: T[]) {
   const shuffled = [...items];
   let seed = 73491;
@@ -29,7 +31,7 @@ function formatSynced(value: string | null) {
 }
 function Mark({ company }: { company: Job["company"] }) {
   return <span className={`brand-mark ${companyStyle[company]}`} aria-hidden="true">
-    {company === "Anthropic" || company === "Cursor" || company === "OpenAI" ? <Image className="brand-image" src={`/logos/${company.toLowerCase()}.svg`} alt="" width={24} height={24} /> : companyInitials[company]}
+    {company === "Anthropic" || company === "Cursor" || company === "OpenAI" ? <Image className="brand-image" src={`/logos/${company.toLowerCase()}.svg`} alt="" width={24} height={24} /> : simpleBrandIcons[company] ? <svg className="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path d={simpleBrandIcons[company]!.path} fill="currentColor" /></svg> : companyInitials[company]}
   </span>;
 }
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {

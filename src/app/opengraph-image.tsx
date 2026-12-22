@@ -12,7 +12,7 @@ export default function OpenGraphImage() {
         <div style={{ display: "flex", fontSize: 74, fontWeight: 700 }}>Signal<span style={{ color: "#2563eb" }}>.</span></div>
       </div>
       <div style={{ marginTop: 54, fontSize: 32, color: "#63708a" }}>AI careers, in focus.</div>
-      <div style={{ marginTop: 18, fontSize: 24, color: "#63708a" }}>Curated roles for finding what’s next.</div>
+      <div style={{ marginTop: 18, fontSize: 24, color: "#63708a" }}>A clearer view of what’s next. A KAS project.</div>
       <div style={{ marginTop: 72, fontSize: 18, letterSpacing: 4, color: "#2563eb" }}>SIGNAL-CAS.VERCEL.APP</div>
     </div>,
     { ...size },
